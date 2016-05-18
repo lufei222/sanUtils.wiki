@@ -1,0 +1,66 @@
+thenBy.js
+NPM Version  NPM Downloads
+
+thenBy is a javascript micro library that helps sorting arrays on multiple keys. It allows you to use the native Array::sort() method of javascript, but pass in multiple functions to sort that are composed with firstBy().thenBy().thenBy() style.
+
+Example:
+
+// first by length of name, then by population, then by ID
+data.sort(
+    firstBy(function (v1, v2) { return v1.name.length - v2.name.length; })
+    .thenBy(function (v1, v2) { return v1.population - v2.population; })
+    .thenBy(function (v1, v2) { return v1.id - v2.id; })
+);
+thenBy also offers some nice shortcuts that make the most commons ways of sorting even easier and more readable:
+
+// first by length of name, then by population, then by ID
+data.sort(
+    firstBy(function (v) { return v.name.length; })
+    .thenBy("population")
+    .thenBy("id")
+);
+Sort by property names
+
+Javascript sorting relies heavily on passing discriminator functions that return -1, 0 or 1 for a pair of items. While this is very flexible, often you want to sort on the value of a simple property. As a convenience, thenBy.js builds the appropriate compare function for you if you pass in a property name (instead of a function). The example above would then look like this:
+
+// first by length of name, then by population, then by ID
+data.sort(
+    firstBy(function (v1, v2) { return v1.name.length - v2.name.length; })
+    .thenBy("population")
+    .thenBy("id")
+);
+If an element doesn't have the property defined, it will sort like the empty string (""). Typically, this will be at the top.
+
+Sort by unary functions
+
+You can also pass a function that takes a single item and returns its sorting key.
+
+// first by length of name, then by population, then by ID
+data.sort(
+    firstBy(function (v) { return v.name.length; })
+    .thenBy(function (v) { return v.population; })
+    .thenBy("id")
+);
+Sort descending
+
+thenBy.js allows you to pass in a second parameter for direction. If you pass in -1 (nothing else), the sorting will be reversed. So:
+
+// first by length of name asc, then by population asc, then by ID desc
+data.sort(
+    firstBy(function (v1, v2) { return v1.name.length - v2.name.length; }, -1)
+    .thenBy("population", -1)
+    .thenBy("id")
+);
+Case insensitive sorting
+
+(as of v1.2.0) All of the shortcut methods allow you to sort case insensitive as well. The second parameter expects an options object (if it is a number, it is interpreted as direction as above). The ignoreCase property can be set to true, like this:
+
+// first by name, case insensitive, then by population
+data.sort(
+    firstBy("name", {ignoreCase:true})
+    .thenBy("population")
+);
+If you want to use both descending and ignoreCase, you have to use the options syntax for direction as well:
+
+// sort by name, case insensitive and descending
+data.sort(firstBy("name", {ignoreCase:true, direction:-1}));
